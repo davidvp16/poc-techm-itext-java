@@ -2,8 +2,10 @@ package com.example.pdf.controller;
 
 import com.example.pdf.dto.InvoiceItemDto;
 import com.example.pdf.dto.InvoiceRequestDto;
-import com.example.pdf.handlers.InvoiceDocumentHandler;
+import com.example.pdf.handlers.html.HtmlDocumentHandler;
+import com.example.pdf.handlers.impl.InvoiceDocumentHandler;
 import com.example.pdf.rendering.PdfGeneratorEngine;
+import com.example.pdf.rendering.html.HtmlPdfEngine;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -22,7 +24,8 @@ import java.util.List;
 /**
  * Lightweight Spring WebFlux REST controller for PDF generation.
  * Generates the iText PDF synchronously and returns the PDF byte stream
- * wrapped reactively as Mono<ResponseEntity<byte[]>> with appropriate application/pdf headers.
+ * wrapped reactively as Mono<ResponseEntity<byte[]>> with appropriate
+ * application/pdf headers.
  */
 @RestController
 @RequestMapping("/api/pdf")
@@ -30,11 +33,17 @@ public class PdfController {
 
     private final PdfGeneratorEngine pdfGeneratorEngine;
     private final InvoiceDocumentHandler invoiceDocumentHandler;
+    private final HtmlPdfEngine htmlPdfEngine;
+    private final HtmlDocumentHandler htmlDocumentHandler;
 
     public PdfController(PdfGeneratorEngine pdfGeneratorEngine,
-                         InvoiceDocumentHandler invoiceDocumentHandler) {
+            InvoiceDocumentHandler invoiceDocumentHandler,
+            HtmlPdfEngine htmlPdfEngine,
+            HtmlDocumentHandler htmlDocumentHandler) {
         this.pdfGeneratorEngine = pdfGeneratorEngine;
         this.invoiceDocumentHandler = invoiceDocumentHandler;
+        this.htmlPdfEngine = htmlPdfEngine;
+        this.htmlDocumentHandler = htmlDocumentHandler;
     }
 
     /**
@@ -47,7 +56,8 @@ public class PdfController {
     public Mono<ResponseEntity<byte[]>> generateInvoicePdf(@RequestBody InvoiceRequestDto request) {
         return Mono.fromCallable(() -> {
             byte[] pdfBytes = pdfGeneratorEngine.generate(invoiceDocumentHandler, request);
-            String filename = "invoice-" + (request.invoiceNumber() != null ? request.invoiceNumber() : "document") + ".pdf";
+            String filename = "invoice-" + (request.invoiceNumber() != null ? request.invoiceNumber() : "document")
+                    + ".pdf";
 
             return ResponseEntity.ok()
                     .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
@@ -58,13 +68,51 @@ public class PdfController {
     }
 
     /**
+     * POST endpoint to generate a PDF using the HTML-to-PDF rendering pipeline
+     * (Thymeleaf + iText pdfHTML).
+     *
+     * @param request JSON representation of InvoiceRequestDto
+     * @return Mono of ResponseEntity containing PDF bytes
+     */
+    @PostMapping(value = "/html/invoice", produces = MediaType.APPLICATION_PDF_VALUE)
+    public Mono<ResponseEntity<byte[]>> generateHtmlPdf(@RequestBody InvoiceRequestDto request) {
+        return Mono.fromCallable(() -> {
+            String renderedHtml = htmlDocumentHandler.render("reports/invoice-report", request);
+            byte[] pdfBytes = htmlPdfEngine.convertHtmlToPdf(renderedHtml);
+            String filename = "html-invoice-" + (request.invoiceNumber() != null ? request.invoiceNumber() : "document")
+                    + ".pdf";
+
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
+                    .contentType(MediaType.APPLICATION_PDF)
+                    .contentLength(pdfBytes.length)
+                    .body(pdfBytes);
+        });
+    }
+
+    /**
+     * Convenience GET endpoint demonstrating HTML-to-PDF generation with sample
+     * mock data.
+     *
+     * @return Mono of ResponseEntity containing PDF bytes
+     */
+    @GetMapping(value = "/html/sample", produces = MediaType.APPLICATION_PDF_VALUE)
+    public Mono<ResponseEntity<byte[]>> getSampleHtmlPdf() {
+        return generateHtmlPdf(createSampleInvoiceRequest());
+    }
+
+    /**
      * Convenience GET endpoint demonstrating generation with sample mock data.
      *
      * @return Mono of ResponseEntity containing PDF bytes
      */
     @GetMapping(value = "/sample-invoice", produces = MediaType.APPLICATION_PDF_VALUE)
     public Mono<ResponseEntity<byte[]>> getSampleInvoicePdf() {
-        var sampleRequest = new InvoiceRequestDto(
+        return generateInvoicePdf(createSampleInvoiceRequest());
+    }
+
+    private InvoiceRequestDto createSampleInvoiceRequest() {
+        return new InvoiceRequestDto(
                 "INV-2026-9042",
                 LocalDate.now(),
                 LocalDate.now().plusDays(30),
@@ -73,16 +121,15 @@ public class PdfController {
                 "Cloud Solutions Inc.",
                 "100 Innovation Way, Suite 400, New York, NY",
                 List.of(
-                        new InvoiceItemDto("Enterprise Cloud Architecture Consulting", 40, new BigDecimal("175.00"), new BigDecimal("7000.00")),
-                        new InvoiceItemDto("High-Throughput Reactive PDF Engine PoC", 1, new BigDecimal("3500.00"), new BigDecimal("3500.00")),
-                        new InvoiceItemDto("DevOps & Kubernetes Pipeline Optimization", 16, new BigDecimal("150.00"), new BigDecimal("2400.00"))
-                ),
+                        new InvoiceItemDto("Enterprise Cloud Architecture Consulting", 40, new BigDecimal("175.00"),
+                                new BigDecimal("7000.00")),
+                        new InvoiceItemDto("High-Throughput Reactive PDF Engine PoC", 1, new BigDecimal("3500.00"),
+                                new BigDecimal("3500.00")),
+                        new InvoiceItemDto("DevOps & Kubernetes Pipeline Optimization", 16, new BigDecimal("150.00"),
+                                new BigDecimal("2400.00"))),
                 new BigDecimal("12900.00"),
                 new BigDecimal("1032.00"),
                 new BigDecimal("13932.00"),
-                "Payment is due within 30 days of invoice date. Thank you for partnering with us!"
-        );
-
-        return generateInvoicePdf(sampleRequest);
+                "Payment is due within 30 days of invoice date. Thank you for partnering with us!");
     }
 }

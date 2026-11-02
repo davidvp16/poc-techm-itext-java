@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <div th:fragment="header(companyName, companyAddress, invoiceNumber, issueDate, dueDate)">
+        <table style="width: 100%; border-bottom: 2px solid #2b5797; padding-bottom: 12px; margin-bottom: 20px;">
+            <tr>
+                <td style="vertical-align: top; width: 60%;">
+                    <div class="company-title" th:text="${companyName != null && !companyName.isEmpty() ? companyName : 'Acme Corporation'}">Acme Corporation</div>
+                    <div class="company-details" th:if="${companyAddress != null}" th:text="${companyAddress}">123 Business Rd, Tech City</div>
+                </td>
+                <td style="vertical-align: top; width: 40%; text-align: right;">
+                    <div class="invoice-title">INVOICE</div>
+                    <div style="font-size: 10pt; color: #475569; font-weight: bold;" th:text="'#' + ${invoiceNumber}">#INV-0000</div>
+                    <div style="font-size: 8.5pt; color: #64748b; margin-top: 4px;" th:if="${issueDate != null}" th:text="'Date: ' + ${#temporals.format(issueDate, 'MMM dd, yyyy')}">Date: Jan 01, 2026</div>
+                    <div style="font-size: 8.5pt; color: #64748b;" th:if="${dueDate != null}" th:text="'Due Date: ' + ${#temporals.format(dueDate, 'MMM dd, yyyy')}">Due: Jan 31, 2026</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>
+

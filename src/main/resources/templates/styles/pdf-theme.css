@@ -1,0 +1,157 @@
+/* PDF Theme Stylesheet */
+@page {
+    size: A4;
+    margin: 36pt;
+}
+
+body {
+    font-family: Helvetica, Arial, sans-serif;
+    color: #1a1a1a;
+    margin: 0;
+    padding: 0;
+    font-size: 10pt;
+    line-height: 1.4;
+}
+
+.header-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #2b5797;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.company-title {
+    font-size: 20pt;
+    font-weight: bold;
+    color: #2b5797;
+    margin: 0 0 5px 0;
+}
+
+.company-details {
+    color: #555555;
+    font-size: 9pt;
+}
+
+.invoice-badge {
+    text-align: right;
+}
+
+.invoice-title {
+    font-size: 18pt;
+    font-weight: bold;
+    color: #333333;
+    text-transform: uppercase;
+    margin: 0 0 5px 0;
+}
+
+.meta-grid {
+    width: 100%;
+    margin-bottom: 25px;
+}
+
+.meta-grid td {
+    vertical-align: top;
+    width: 50%;
+}
+
+.section-label {
+    font-size: 8pt;
+    text-transform: uppercase;
+    color: #777777;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.party-name {
+    font-weight: bold;
+    font-size: 11pt;
+    color: #222222;
+}
+
+.party-detail {
+    color: #555555;
+    font-size: 9pt;
+}
+
+/* Data Table */
+table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+table.data-table th {
+    background-color: #2b5797;
+    color: #ffffff;
+    font-weight: 600;
+    text-align: left;
+    padding: 8px 10px;
+    font-size: 9pt;
+}
+
+table.data-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 9pt;
+}
+
+table.data-table tr:nth-child(even) td {
+    background-color: #f8fafc;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.text-center {
+    text-align: center;
+}
+
+/* Totals Summary */
+.summary-container {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.summary-table {
+    width: 45%;
+    margin-left: auto;
+    border-collapse: collapse;
+}
+
+.summary-table td {
+    padding: 6px 10px;
+    font-size: 9pt;
+}
+
+.summary-table .total-row td {
+    border-top: 2px solid #2b5797;
+    font-size: 11pt;
+    font-weight: bold;
+    color: #2b5797;
+    padding-top: 8px;
+}
+
+/* Notes & Footer */
+.notes-box {
+    margin-top: 30px;
+    padding: 12px;
+    background-color: #f1f5f9;
+    border-left: 3px solid #2b5797;
+    border-radius: 2px;
+}
+
+.notes-title {
+    font-weight: bold;
+    font-size: 9pt;
+    color: #334155;
+    margin-bottom: 4px;
+}
+
+.notes-content {
+    font-size: 8.5pt;
+    color: #64748b;
+}
+

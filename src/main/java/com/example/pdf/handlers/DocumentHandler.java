@@ -1,16 +1,18 @@
-package com.example.pdf.rendering;
+package com.example.pdf.handlers;
 
 import com.itextpdf.layout.Document;
 
 /**
- * Strategy interface for generating specific PDF document types from typed payload models.
+ * Strategy interface for generating specific PDF document types from typed
+ * payload models.
  *
  * @param <T> the type of data transfer object / model
  */
 public interface DocumentHandler<T> {
 
     /**
-     * Identifies the document type supported by this handler (e.g. "invoice", "receipt").
+     * Identifies the document type supported by this handler (e.g. "invoice",
+     * "receipt").
      *
      * @return supported document type identifier
      */

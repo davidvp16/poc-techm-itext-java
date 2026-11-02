@@ -1,5 +1,6 @@
 package com.example.pdf.rendering;
 
+import com.example.pdf.handlers.DocumentHandler;
 import com.example.pdf.styles.PdfTheme;
 import com.itextpdf.kernel.geom.PageSize;
 import com.itextpdf.kernel.pdf.PdfDocument;
@@ -10,14 +11,16 @@ import org.springframework.stereotype.Component;
 import java.io.ByteArrayOutputStream;
 
 /**
- * Core engine responsible for initializing the iText PDF pipeline, setting page geometry,
+ * Core engine responsible for initializing the iText PDF pipeline, setting page
+ * geometry,
  * margins, default themes, and invoking the appropriate DocumentHandler.
  */
 @Component
 public class PdfGeneratorEngine {
 
     /**
-     * Synchronously generates a PDF as a byte array for the provided data and handler.
+     * Synchronously generates a PDF as a byte array for the provided data and
+     * handler.
      *
      * @param handler DocumentHandler responsible for building the document content
      * @param data    input payload model
@@ -45,8 +48,7 @@ public class PdfGeneratorEngine {
                         PdfTheme.MARGIN_TOP,
                         PdfTheme.MARGIN_RIGHT,
                         PdfTheme.MARGIN_BOTTOM,
-                        PdfTheme.MARGIN_LEFT
-                );
+                        PdfTheme.MARGIN_LEFT);
 
                 // Apply default typography
                 document.setFont(PdfTheme.createRegularFont());
