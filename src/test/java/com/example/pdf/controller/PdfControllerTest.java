@@ -3,6 +3,7 @@ package com.example.pdf.controller;
 import com.example.pdf.dto.InvoiceItemDto;
 import com.example.pdf.dto.InvoiceRequestDto;
 import com.example.pdf.handlers.html.HtmlDocumentHandler;
+import com.example.pdf.handlers.impl.EmployeeReportDocumentHandler;
 import com.example.pdf.handlers.impl.InvoiceDocumentHandler;
 import com.example.pdf.rendering.PdfGeneratorEngine;
 import com.example.pdf.rendering.html.HtmlPdfEngine;
@@ -25,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Import({
         PdfGeneratorEngine.class,
         InvoiceDocumentHandler.class,
+        EmployeeReportDocumentHandler.class,
         HtmlPdfEngine.class,
         HtmlDocumentHandler.class,
         SpringTemplateEngine.class
@@ -70,7 +72,7 @@ class PdfControllerTest {
                 "Payment terms: Net 30");
 
         webTestClient.post()
-                .uri("/api/pdf/html")
+                .uri("/api/pdf/html/invoice")
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(request)
                 .accept(MediaType.APPLICATION_PDF)
@@ -78,6 +80,22 @@ class PdfControllerTest {
                 .expectStatus().isOk()
                 .expectHeader().contentType(MediaType.APPLICATION_PDF)
                 .expectHeader().valueMatches("Content-Disposition", "inline; filename=\"html-invoice-.*\\.pdf\"")
+                .expectBody(byte[].class)
+                .value(bytes -> {
+                    assertThat(bytes).isNotEmpty();
+                    assertThat(new String(bytes, 0, 5)).isEqualTo("%PDF-");
+                });
+    }
+
+    @Test
+    void shouldGenerateSampleEmployeeReportPdfSuccessfully() {
+        webTestClient.get()
+                .uri("/api/pdf/employees/sample")
+                .accept(MediaType.APPLICATION_PDF)
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().contentType(MediaType.APPLICATION_PDF)
+                .expectHeader().valueMatches("Content-Disposition", "inline; filename=\"employee-report\\.pdf\"")
                 .expectBody(byte[].class)
                 .value(bytes -> {
                     assertThat(bytes).isNotEmpty();

@@ -1,8 +1,11 @@
 package com.example.pdf.controller;
 
+import com.example.pdf.dto.EmployeeDto;
+import com.example.pdf.dto.EmployeeReportRequestDto;
 import com.example.pdf.dto.InvoiceItemDto;
 import com.example.pdf.dto.InvoiceRequestDto;
 import com.example.pdf.handlers.html.HtmlDocumentHandler;
+import com.example.pdf.handlers.impl.EmployeeReportDocumentHandler;
 import com.example.pdf.handlers.impl.InvoiceDocumentHandler;
 import com.example.pdf.rendering.PdfGeneratorEngine;
 import com.example.pdf.rendering.html.HtmlPdfEngine;
@@ -33,15 +36,18 @@ public class PdfController {
 
     private final PdfGeneratorEngine pdfGeneratorEngine;
     private final InvoiceDocumentHandler invoiceDocumentHandler;
+    private final EmployeeReportDocumentHandler employeeReportDocumentHandler;
     private final HtmlPdfEngine htmlPdfEngine;
     private final HtmlDocumentHandler htmlDocumentHandler;
 
     public PdfController(PdfGeneratorEngine pdfGeneratorEngine,
             InvoiceDocumentHandler invoiceDocumentHandler,
+            EmployeeReportDocumentHandler employeeReportDocumentHandler,
             HtmlPdfEngine htmlPdfEngine,
             HtmlDocumentHandler htmlDocumentHandler) {
         this.pdfGeneratorEngine = pdfGeneratorEngine;
         this.invoiceDocumentHandler = invoiceDocumentHandler;
+        this.employeeReportDocumentHandler = employeeReportDocumentHandler;
         this.htmlPdfEngine = htmlPdfEngine;
         this.htmlDocumentHandler = htmlDocumentHandler;
     }
@@ -109,6 +115,47 @@ public class PdfController {
     @GetMapping(value = "/sample-invoice", produces = MediaType.APPLICATION_PDF_VALUE)
     public Mono<ResponseEntity<byte[]>> getSampleInvoicePdf() {
         return generateInvoicePdf(createSampleInvoiceRequest());
+    }
+
+    /**
+     * POST endpoint to generate an Employee List PDF (migrated from employee.jrxml)
+     * using the native Java layout engine.
+     *
+     * @param request JSON representation of EmployeeReportRequestDto
+     * @return Mono of ResponseEntity containing PDF bytes
+     */
+    @PostMapping(value = "/employees", produces = MediaType.APPLICATION_PDF_VALUE)
+    public Mono<ResponseEntity<byte[]>> generateEmployeeReportPdf(@RequestBody EmployeeReportRequestDto request) {
+        return Mono.fromCallable(() -> {
+            byte[] pdfBytes = pdfGeneratorEngine.generate(employeeReportDocumentHandler, request);
+
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"employee-report.pdf\"")
+                    .contentType(MediaType.APPLICATION_PDF)
+                    .contentLength(pdfBytes.length)
+                    .body(pdfBytes);
+        });
+    }
+
+    /**
+     * Convenience GET endpoint demonstrating Employee List PDF generation with sample mock data.
+     *
+     * @return Mono of ResponseEntity containing PDF bytes
+     */
+    @GetMapping(value = "/employees/sample", produces = MediaType.APPLICATION_PDF_VALUE)
+    public Mono<ResponseEntity<byte[]>> getSampleEmployeeReportPdf() {
+        var sampleRequest = new EmployeeReportRequestDto(
+                "XYZ Corporation",
+                "List of Employees",
+                LocalDate.now(),
+                List.of(
+                        new EmployeeDto(1001, LocalDate.of(1988, 4, 15), "Principal Architect", "Alice Johnson", new BigDecimal("145000.00")),
+                        new EmployeeDto(1002, LocalDate.of(1992, 8, 22), "Senior Java Engineer", "Carlos Mendez", new BigDecimal("122500.00")),
+                        new EmployeeDto(1003, LocalDate.of(1995, 11, 3), "DevOps Specialist", "Priya Nair", new BigDecimal("115000.00")),
+                        new EmployeeDto(1004, LocalDate.of(1985, 1, 29), "Engineering Manager", "David Kim", new BigDecimal("158000.00"))
+                )
+        );
+        return generateEmployeeReportPdf(sampleRequest);
     }
 
     private InvoiceRequestDto createSampleInvoiceRequest() {

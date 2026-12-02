@@ -1,0 +1,9 @@
+# Migration Variables for .agents/migration.md
+# Update these values when reusing the migration instructions in another project or package.
+
+PROJECT_NAME: poc-techm-itext-java
+BASE_PACKAGE: com.example.pdf
+BASE_PACKAGE_PATH: src/main/java/com/example/pdf
+TEMPLATES_DIR: src/main/resources/templates
+CONTROLLER_CLASS: PdfController
+API_BASE_PATH: /api/pdf
