@@ -1,23 +1,17 @@
 package com.example.pdf.handlers.impl;
 
+import com.example.pdf.components.impl.PageFooterHandler;
 import com.example.pdf.dto.EmployeeDto;
 import com.example.pdf.dto.EmployeeReportRequestDto;
 import com.example.pdf.handlers.DocumentHandler;
 import com.itextpdf.io.font.constants.StandardFonts;
 import com.itextpdf.kernel.colors.Color;
 import com.itextpdf.kernel.colors.DeviceRgb;
-import com.itextpdf.kernel.events.Event;
-import com.itextpdf.kernel.events.IEventHandler;
 import com.itextpdf.kernel.events.PdfDocumentEvent;
 import com.itextpdf.kernel.font.PdfFont;
 import com.itextpdf.kernel.font.PdfFontFactory;
 import com.itextpdf.kernel.geom.PageSize;
-import com.itextpdf.kernel.geom.Rectangle;
 import com.itextpdf.kernel.pdf.PdfDocument;
-import com.itextpdf.kernel.pdf.PdfPage;
-import com.itextpdf.kernel.pdf.canvas.PdfCanvas;
-import com.itextpdf.kernel.pdf.xobject.PdfFormXObject;
-import com.itextpdf.layout.Canvas;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.borders.Border;
 import com.itextpdf.layout.borders.SolidBorder;
@@ -26,7 +20,6 @@ import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
-import com.itextpdf.layout.properties.VerticalAlignment;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -73,8 +66,13 @@ public class EmployeeReportDocumentHandler implements DocumentHandler<EmployeeRe
 
         LocalDate reportDate = data.generatedDate() != null ? data.generatedDate() : LocalDate.now();
 
-        // Register exact page footer event handler
-        PageFooterHandler footerHandler = new PageFooterHandler(pdfDoc, serifRegular, reportDate);
+        // Register reusable page footer component
+        PageFooterHandler footerHandler = new PageFooterHandler(
+                serifRegular,
+                reportDate.format(FOOTER_DATE_FORMATTER),
+                COLOR_FOOTER_BG,
+                COLOR_BROWN
+        );
         pdfDoc.addEventHandler(PdfDocumentEvent.END_PAGE, footerHandler);
 
         // 1. Title Band (height ~88pt, centered)
@@ -177,82 +175,6 @@ public class EmployeeReportDocumentHandler implements DocumentHandler<EmployeeRe
             return PdfFontFactory.createFont(fontName);
         } catch (IOException e) {
             throw new IllegalStateException("Failed to load standard font: " + fontName, e);
-        }
-    }
-
-    /**
-     * Renders the exact JRXML pageFooter band:
-     * Full-width #F2EBDF bar with formatted date on the left and "Page X of Y" on the right.
-     */
-    private static class PageFooterHandler implements IEventHandler {
-
-        private final PdfFormXObject totalPagesPlaceholder;
-        private final PdfFont font;
-        private final String formattedDate;
-
-        PageFooterHandler(PdfDocument pdfDoc, PdfFont font, LocalDate reportDate) {
-            this.totalPagesPlaceholder = new PdfFormXObject(new Rectangle(0, 0, 30, 14));
-            this.font = font;
-            this.formattedDate = reportDate.format(FOOTER_DATE_FORMATTER);
-        }
-
-        @Override
-        public void handleEvent(Event event) {
-            PdfDocumentEvent docEvent = (PdfDocumentEvent) event;
-            PdfDocument pdfDoc = docEvent.getDocument();
-            PdfPage page = docEvent.getPage();
-            int pageNumber = pdfDoc.getPageNumber(page);
-            Rectangle pageSize = page.getPageSize();
-
-            float barY = 20f;
-            float barHeight = 24f;
-
-            PdfCanvas pdfCanvas = new PdfCanvas(page.newContentStreamBefore(), page.getResources(), pdfDoc);
-
-            // Full-width #F2EBDF background bar
-            pdfCanvas.saveState()
-                    .setFillColor(COLOR_FOOTER_BG)
-                    .rectangle(0, barY, pageSize.getWidth(), barHeight)
-                    .fill()
-                    .restoreState();
-
-            // Left: formatted date (x=22, y=barY, height=barHeight)
-            try (Canvas leftCanvas = new Canvas(pdfCanvas, new Rectangle(22f, barY, 250f, barHeight))) {
-                leftCanvas.add(new Paragraph(formattedDate)
-                        .setFont(font)
-                        .setFontSize(10f)
-                        .setFontColor(COLOR_BROWN)
-                        .setMargin(0f)
-                        .setPaddingTop(5f));
-            }
-
-            // Right: "Page X of " + placeholder for total pages
-            float rightTextWidth = 80f;
-            float totalPlaceholderX = pageSize.getWidth() - 55f;
-            try (Canvas rightCanvas = new Canvas(pdfCanvas,
-                    new Rectangle(totalPlaceholderX - rightTextWidth - 3f, barY, rightTextWidth, barHeight))) {
-                rightCanvas.add(new Paragraph("Page " + pageNumber + " of")
-                        .setFont(font)
-                        .setFontSize(10f)
-                        .setFontColor(COLOR_BROWN)
-                        .setTextAlignment(TextAlignment.RIGHT)
-                        .setMargin(0f)
-                        .setPaddingTop(5f));
-            }
-
-            // Place the total-pages XObject right after "Page X of"
-            pdfCanvas.addXObjectAt(totalPagesPlaceholder, totalPlaceholderX, barY + 5f);
-        }
-
-        void writeTotalPages(PdfDocument pdfDoc) {
-            try (Canvas canvas = new Canvas(totalPagesPlaceholder, pdfDoc)) {
-                canvas.add(new Paragraph(" " + pdfDoc.getNumberOfPages())
-                        .setFont(font)
-                        .setFontSize(10f)
-                        .setFontColor(COLOR_BROWN)
-                        .setVerticalAlignment(VerticalAlignment.MIDDLE)
-                        .setMargin(0f));
-            }
         }
     }
 }

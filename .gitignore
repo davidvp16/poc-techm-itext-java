@@ -1,6 +1,11 @@
 .gradle
 **/build/
 !**/src/**/build/
+**/*.DS_Store
+**/.DS_Store
+src/.DS_Store
+itex-poc-src.zip
+.DS_Store
 
 # Ignore Gradle GUI config
 gradle-app.setting
